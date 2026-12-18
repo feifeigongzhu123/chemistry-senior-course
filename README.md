@@ -1,15 +1,24 @@
 # 初中 / 高一 / 高二 / 高三化学 · 动画精讲
 
-统一入口：`index.html`（双击打开，本地运行，无需联网）
+本地统一入口：`index.html`（双击打开，本地运行，无需联网）
 
 - 初中化学 33 个知识点 → `junior.html`
 - 高一化学 23 个知识点 → `senior.html`
 - 高二化学 8 个知识点 → `senior2.html`
 - 高三化学 14 个知识点 → `senior3.html`
 
+## 线上站点（两个独立仓库）
+
+| 站点 | 内容 | 网址 |
+|---|---|---|
+| 初中站 | 初中 33 点 / 99 步 / 165 题 | https://feifeigongzhu123.github.io/chemistry-junior-course/ |
+| 高中站 | 高一+高二+高三 45 点 / 135 步 / 225 道改编题 + 88 道高考真题 | https://feifeigongzhu123.github.io/chemistry-senior-course/ |
+
+两个站点由 `_build/build_split.py` 从 `docs/` 拆分生成到 `dist/`，各自只包含本学段的页面、语音与真题图，并互相提供跳转入口。原合并站点 `chemistry-senior-course` 保留，但不再作为主入口。
+
 ## 版本
 
-当前 **v1.3.0**（2026-11-23）。完整发布记录见 [CHANGELOG.md](CHANGELOG.md)，版本号同时写入 `VERSION` 和页面 `data-version`。
+当前 **v1.4.0**（2026-12-18）。完整发布记录见 [CHANGELOG.md](CHANGELOG.md)，版本号同时写入 `VERSION` 和页面 `data-version`。
 
 ## 覆盖范围
 
@@ -101,17 +110,25 @@
 
 ## 发布到 GitHub Pages
 
-仓库：`https://github.com/feifeigongzhu123/chemistry-senior-course`
-公开站点：`https://feifeigongzhu123.github.io/chemistry-senior-course/`
+两个独立仓库，根目录直接发布站点内容（Pages 源为 `main /`）：
 
-仓库根目录直接发布 `docs/` 的内容（Pages 源为 `main /`）。更新步骤：
+| 仓库 | 站点 |
+|---|---|
+| `chemistry-junior-course` | https://feifeigongzhu123.github.io/chemistry-junior-course/ |
+| `chemistry-senior-course` | https://feifeigongzhu123.github.io/chemistry-senior-course/ |
+
+更新步骤：
 
 1. 在 GitHub 新建 Token（classic `repo` 或 fine-grained 的 Contents / Pages 写权限）。
 2. 把 Token 写入 `D:\AI\ZCode\chemistry\.gh_token`（只放一行）。
-3. 日常小改动运行 `python _build\gh_fast_update.py`，只上传改动的非音频文件；全量重建时运行 `python _build\gh_upload.py`。
-4. 成功后删除 `.gh_token`，并到 GitHub 撤销该 Token。
+3. 运行 `python _build\build_docs.py` 生成 `docs/`。
+4. 运行 `python _build\build_split.py` 生成 `dist/chemistry-junior-course` 与 `dist/chemistry-senior-course`。
+5. 运行 `python _build\push_split.py chemistry-junior-course chemistry-senior-course` 增量推送并等待 Pages 构建。
+6. 成功后删除 `.gh_token`，并到 GitHub 撤销该 Token。
 
-`docs/` 已包含 `.nojekyll`，不需要 Jekyll；音频是静态 MP3，GitHub Pages 直接按普通文件提供。
+`build_docs.py` 会把 MP3 缓存在 `_build/mp3_cache/`，重建时只编码新增或改动的语音，全量重建从 6 分钟降到十几秒。
+
+拆出的站点已包含 `.nojekyll`，不需要 Jekyll。
 
 ## 文件
 
@@ -134,7 +151,9 @@ audio/j1-1/step1.wav   # 初中 99 段：j1-*、j2-*、j3-*
 audio/s1-1/step1.wav   # 高一 69 段：s1-* ... s8-*
 audio/g2-1/step1.wav   # 高二 24 段：g2-1 ... g2-8
 audio/g3-1/step1.wav   # 高三 42 段：g3-1 ... g3-14
-docs/                  # GitHub Pages 发布版（MP3，约 40.2 MB）
+docs/                  # 统一发布版（MP3，约 40.2 MB）
+dist/chemistry-junior-course/  # 初中独立站点（构建产物，16.7 MB）
+dist/chemistry-senior-course/  # 高中独立站点（构建产物，29.9 MB）
 chemistry-site.zip     # docs 的压缩包（约 33.2 MB）
 _build/                # 内容、场景 SVG、样式、脚本、TTS、审计
 acid-base.html         # 视觉/交互基准
